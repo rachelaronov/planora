@@ -1,0 +1,53 @@
+# Travel Buddy: notes for Claude
+
+Single-page travel companion. Next.js 15 (App Router) + TypeScript + Tailwind CSS v4 + shadcn/ui (new-york, neutral).
+Live: https://travel-buddy-mu-sandy.vercel.app · Repo: github.com/rachelaronov/travel-buddy
+
+## Rules
+
+- **Free only.** No paid APIs, no API keys, no accounts, no backend. Flights and stays are deep links to the real sites.
+- **Save tokens.** Make small, targeted edits; don't rewrite or re-read whole files unnecessarily. Verify visually only when a change is visual.
+- **Design:** clean, minimal, spacious, mobile-first. Neutral palette; colour only for status (visa, rain, season). No decorative clutter.
+- Keep everything on one page (`src/app/page.tsx` → `TravelBuddy`).
+
+## Running it
+
+Node lives in `~/.local/node` (not on the default PATH, and the shell profile was not changed):
+
+```bash
+export PATH="$HOME/.local/node/bin:$PATH"
+npm run dev        # http://localhost:3000
+npm run typecheck  # tsc --noEmit
+npm run build      # stop `npm run dev` first: they share .next/
+```
+
+## Where things live
+
+- `src/components/travel-buddy.tsx`: search form, page state, localStorage (key `travel-buddy`), section order
+- `src/components/results/`: one file per section (ideas, flights, stays, weather, packing, visa) + `states.tsx` (empty, loading, error, "How this works") + `shared.tsx`
+- `src/lib/destinations.ts`: 42 curated destinations, vibe keywords, `detectVibes`, `rankDestinations`, cost and best-season data
+- `src/lib/links.ts`: Google Flights (natural-language `q=`), Booking.com and Airbnb URL builders, flight preset options
+- `src/lib/weather.ts`: Open-Meteo fetch (16 days), icons, trip-date window
+- `src/lib/packing.ts`: categorized list from weather + trip style + nights; `mergePacking` keeps ticks on refresh
+- `src/lib/visa.ts`: status from the Passport Index CSV (fetched from GitHub raw, cached in memory)
+- `src/lib/visa-links.ts`: hand-verified official visa pages by destination + own-government travel advice by passport
+- `src/lib/trip.ts`: `Trip` and `Place` types · `src/lib/countries.ts`: country list via `Intl.DisplayNames`
+
+## Data sources
+
+- Open-Meteo geocoding + forecast: free, no key.
+- Passport Index dataset (github.com/ilyankou/passport-index-dataset): community data, can lag. UI says to confirm with official links.
+- REST Countries v3 was **retired**: don't reintroduce it. Flags come from the country code.
+
+## Gotchas
+
+- Vibe vs place: a query counts as a vibe only when most of its words are vibe keywords, so "Mexico City" and "Quebec City" stay places.
+- Destination matching ignores accents (Reykjavik = Reykjavík) and also checks `q` (geocoding name).
+- Saved state is only written after hydration (`hydrated` flag); don't remove it or the saved trip gets wiped on load.
+- Only add visa links to `visa-links.ts` after checking the URL loads. Unknown countries get an honest "find the embassy" search.
+- Google Flights may ignore the traveler count from `q`.
+
+## Deploying
+
+Vercel (Hobby, team "RACD") is connected to GitHub: every push to `main` redeploys automatically. No environment variables.
+Git commits use a placeholder identity set for this repo only ("Travel Buddy Dev <dev@example.com>").
