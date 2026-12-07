@@ -43,7 +43,9 @@ npm run build      # stop `npm run dev` first: they share .next/
 
 ## Gotchas
 
-- Vibe vs place: a query counts as a vibe only when most of its words are vibe keywords, so "Mexico City" and "Quebec City" stay places.
+- Search has two modes: "Describe your trip" (free text; places still work) and "I know where I'm going" (place only, `forcePlace`).
+- Reading free text (`readQuery` in `destinations.ts`): big keyword list per vibe + phrases, filler words ignored, simple stemming. Text is a description when most meaningful words are vibe words, or it has 3+ meaningful words and any vibe word. Short vibe-like text ("Palm Beach") is a place only on an exact geocoder name match. **Never dead-end:** if nothing matches, show popular in-season ideas. `SCENERY` adds landscape words per place to fine-tune ranking.
+- Place lookup retries: as typed → meaningful words only → part before a comma → without trailing "city"/"town" (the geocoder lists "Québec", not "Quebec City").
 - Destination matching ignores accents (Reykjavik = Reykjavík) and also checks `q` (geocoding name).
 - Saved state is only written after hydration (`hydrated` flag); don't remove it or the saved trip gets wiped on load.
 - Only add visa links to `visa-links.ts` after checking the URL loads. Unknown countries get an honest "find the embassy" search.

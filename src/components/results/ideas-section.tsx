@@ -52,7 +52,9 @@ export function IdeasSection({
         <SectionTitle n={1}>Ideas for “{query}”</SectionTitle>
         <div className="flex items-end justify-between gap-4 pl-11">
           <p className="text-muted-foreground text-sm">
-            {list.length} places, best matches first. In-season picks for {monthName(month)} are marked.{" "}
+            {vibes.length
+              ? `${list.length} places, best matches first. In-season picks for ${monthName(month)} are marked. `
+              : `We couldn’t pin that down to one kind of trip, so here are popular places that are great around ${monthName(month)}. Try words like “beach”, “mountains” or “food” for closer matches. `}
             <button onClick={onSearchAsPlace} className="hover:text-ink underline underline-offset-4">
               Meant a place called “{query}”?
             </button>

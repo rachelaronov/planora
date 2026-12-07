@@ -21,19 +21,145 @@ export const VIBE_LABELS: Record<Vibe, string> = {
   city: "City break",
 };
 
+// Words (and a few phrases) that hint at each vibe. Matching ignores case, accents and simple
+// plurals/-ing endings, so "views", "hiking" and "beaches" all match.
 const KEYWORDS: Record<Vibe, string[]> = {
-  beach: ["beach", "beaches", "chill", "relax", "relaxing", "sun", "sunny", "island", "islands", "ocean", "sea", "tropical", "warm"],
-  adventure: ["adventure", "adventurous", "hiking", "hike", "trek", "trekking", "outdoor", "outdoors", "mountain", "mountains", "climbing", "surf", "surfing", "active", "ski", "skiing"],
-  food: ["food", "foodie", "eat", "eating", "cuisine", "wine", "restaurants", "street"],
-  culture: ["culture", "cultural", "history", "historic", "museum", "museums", "art", "architecture"],
-  romantic: ["romantic", "romance", "honeymoon", "couple", "couples", "love", "anniversary"],
-  party: ["party", "parties", "nightlife", "clubbing", "clubs", "bars", "fun"],
-  nature: ["nature", "wildlife", "forest", "forests", "lakes", "scenery", "scenic", "parks", "landscapes"],
-  budget: ["cheap", "budget", "affordable", "backpacking", "backpacker", "inexpensive"],
-  city: ["city", "cities", "break", "weekend", "urban", "getaway"],
+  beach: [
+    "beach", "chill", "relax", "unwind", "lazy", "sun", "sunny", "sunshine", "island", "ocean", "sea", "seaside", "coast", "coastal",
+    "tropical", "tropics", "warm", "hot", "lagoon", "snorkel", "snorkeling", "dive", "diving", "swim", "swimming", "sand", "sandy",
+    "turquoise", "palm", "hammock", "bay", "cove", "reef", "waves", "tan", "resort", "pool",
+  ],
+  adventure: [
+    "adventure", "adventurous", "hike", "hiking", "trek", "trekking", "outdoor", "outdoors", "mountain", "climb", "climbing",
+    "surf", "surfing", "active", "ski", "skiing", "snowboard", "snowboarding", "snow", "kayak", "kayaking", "rafting", "paragliding",
+    "bungee", "zipline", "volcano", "summit", "peak", "cliff", "trail", "camp", "camping", "backcountry", "thrill", "adrenaline",
+    "extreme", "bike", "biking", "cycling", "road trip", "scuba",
+  ],
+  food: [
+    "food", "foodie", "eat", "eating", "cuisine", "wine", "winery", "vineyard", "restaurant", "street food", "tapas", "ramen", "sushi",
+    "tacos", "pasta", "pizza", "coffee", "cafe", "market", "cooking", "dining", "brunch", "beer", "brewery", "cocktail", "delicious",
+    "tasting", "gastronomy", "spice",
+  ],
+  culture: [
+    "culture", "cultural", "history", "historic", "historical", "museum", "art", "architecture", "temple", "ruin", "ancient",
+    "castle", "cathedral", "church", "palace", "old town", "heritage", "tradition", "traditional", "local", "festival", "theatre",
+    "theater", "music", "gallery", "medieval", "monument", "shrine", "mosque",
+  ],
+  romantic: [
+    "romantic", "romance", "honeymoon", "couple", "anniversary", "cozy", "cosy", "intimate", "partner", "girlfriend", "boyfriend",
+    "wife", "husband", "proposal", "propose", "sunset", "candlelit", "dreamy",
+  ],
+  party: [
+    "party", "nightlife", "night life", "club", "clubbing", "bar", "fun", "dance", "dancing", "rave", "techno", "drink", "drinking",
+    "beach club", "festival", "lively", "wild night", "bachelor", "bachelorette", "stag", "hen",
+  ],
+  nature: [
+    "nature", "natural", "wildlife", "animal", "safari", "forest", "wood", "woods", "lake", "scenery", "scenic", "park", "landscape",
+    "view", "vista", "panorama", "panoramic", "field", "grass", "grassy", "meadow", "green", "greenery", "lush", "valley", "hill",
+    "rolling", "countryside", "rural", "river", "waterfall", "glacier", "fjord", "canyon", "desert", "dune", "jungle", "rainforest",
+    "star", "stargazing", "northern lights", "aurora", "remote", "quiet", "peaceful", "serene", "calm", "tranquil", "untouched",
+    "wilderness", "flower", "garden", "tea", "rice terrace", "hot spring", "fresh air", "sunrise", "birds", "whale",
+  ],
+  budget: [
+    "cheap", "budget", "affordable", "backpacking", "backpacker", "inexpensive", "low cost", "broke", "student", "hostel", "save",
+    "saving", "bargain", "value", "frugal",
+  ],
+  city: [
+    "city", "break", "weekend", "urban", "getaway", "shopping", "shop", "skyline", "rooftop", "metropolis", "downtown", "neighborhood",
+    "neighbourhood", "street", "nightscape",
+  ],
 };
 
-const STOPWORDS = new Set(["and", "or", "a", "an", "the", "with", "some", "for", "of", "&", "+", "trip", "vacation", "holiday", "something", "place", "good", "great", "lots", "lot"]);
+// Words that carry no place or vibe meaning ("I want somewhere with insane views").
+const STOPWORDS = new Set(
+  (
+    "and or a an the with without some for of to in on at by from into near around about & + " +
+    "i im i'm me my we us our you your it its this that these those there here is are be been was were am " +
+    "want wanna would like love looking look need go going get visit see find show give take somewhere anywhere place places " +
+    "spot spots destination destinations trip trips vacation vacations holiday holidays travel traveling travelling " +
+    "something somewhere kind type sort style vibe vibes feel feeling lots lot plenty full very really super so too " +
+    "good great best nice amazing awesome insane incredible stunning beautiful gorgeous epic perfect cool lovely pretty " +
+    "breathtaking spectacular unreal crazy gorgeous dream dreamy ideal new different just also maybe please where what"
+  ).split(" "),
+);
+
+/** Lowercase, drop accents and punctuation. */
+export function normalize(text: string) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9'&+ ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Very small stemmer: views → view, beaches → beach, hiking → hik(e), cities → city. */
+function stem(w: string) {
+  if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
+  if (w.length > 5 && w.endsWith("ing")) return w.slice(0, -3);
+  if (w.length > 4 && /(ches|shes|xes|sses)$/.test(w)) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
+}
+const stemKey = (w: string) => stem(w).replace(/e$/, "");
+
+const WORD_KEYS = new Map<string, Set<Vibe>>();
+const PHRASES: [string, Vibe][] = [];
+for (const [vibe, keys] of Object.entries(KEYWORDS) as [Vibe, string[]][]) {
+  for (const k of keys) {
+    if (k.includes(" ")) PHRASES.push([k, vibe]);
+    else {
+      const key = stemKey(k);
+      if (!WORD_KEYS.has(key)) WORD_KEYS.set(key, new Set());
+      WORD_KEYS.get(key)!.add(vibe);
+    }
+  }
+}
+
+export type QueryReading = {
+  vibes: Vibe[]; // vibes mentioned, strongest first
+  terms: string[]; // meaningful words, stemmed (used to fine-tune ranking)
+  content: number; // number of meaningful words
+  matched: number; // how many of them are vibe words
+  core: string; // the meaningful words as typed ("I want to go to Tokyo" → "tokyo")
+};
+
+/** Reads a free-text search: which vibes it mentions and which words matter. */
+export function readQuery(query: string): QueryReading {
+  let q = ` ${normalize(query)} `;
+  const counts = new Map<Vibe, number>();
+  const terms: string[] = [];
+  let matched = 0;
+  let phrases = 0;
+  for (const [phrase, vibe] of PHRASES) {
+    if (q.includes(` ${phrase} `)) {
+      counts.set(vibe, (counts.get(vibe) ?? 0) + 2);
+      matched++;
+      phrases++;
+      terms.push(...phrase.split(" ").map(stemKey));
+      q = q.replace(` ${phrase} `, " ");
+    }
+  }
+  const words = q.split(" ").filter((w) => w && !STOPWORDS.has(w) && !/^\d+$/.test(w));
+  for (const w of words) {
+    const key = stemKey(w);
+    terms.push(key);
+    const hit = WORD_KEYS.get(key);
+    if (hit) {
+      matched++;
+      for (const v of hit) counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+  }
+  const vibes = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([v]) => v);
+  return { vibes, terms, content: words.length + phrases, matched, core: words.join(" ") };
+}
+
+/** A curated destination whose name is exactly the query (accents ignored), if any. */
+export function findDestination(query: string): Destination | undefined {
+  const q = normalize(query);
+  return DESTINATIONS.find((d) => normalize(d.name) === q || (d.q && normalize(d.q) === q));
+}
 
 export const DESTINATIONS: Destination[] = [
   { name: "Bali", country: "Indonesia", cc: "ID", vibes: ["beach", "nature", "romantic", "budget", "food"], blurb: "Rice terraces, surf beaches and pool villas for less." },
@@ -81,30 +207,15 @@ export const DESTINATIONS: Destination[] = [
 ];
 
 /**
- * Returns the vibes in the query if it reads like a vibe ("beach and chill"),
- * or null if it reads like a place name ("Tokyo", "Mexico City").
+ * Returns the vibes in the query if it reads like a vibe ("beach and chill", "a field of grass with
+ * insane views"), or null if it reads like a place name ("Tokyo", "Mexico City").
  */
 export function detectVibes(query: string): Vibe[] | null {
-  const q = query.trim().toLowerCase();
-  if (DESTINATIONS.some((d) => d.name.toLowerCase() === q)) return null;
-
-  const words = q.split(/[\s,/]+/).filter((w) => w && !STOPWORDS.has(w));
-  if (words.length === 0) return null;
-
-  const found = new Set<Vibe>();
-  let matched = 0;
-  for (const w of words) {
-    let hit = false;
-    for (const [vibe, keys] of Object.entries(KEYWORDS) as [Vibe, string[]][]) {
-      if (keys.includes(w)) {
-        found.add(vibe);
-        hit = true;
-      }
-    }
-    if (hit) matched++;
-  }
-  // Treat as a vibe only when most words are vibe words (so "Quebec City" stays a place).
-  return matched / words.length > 0.5 ? [...found] : null;
+  if (findDestination(query)) return null;
+  const r = readQuery(query);
+  if (r.content === 0 || r.vibes.length === 0) return null;
+  // Most meaningful words are vibe words (so "Quebec City" and "Lake Como" stay places).
+  return r.matched / r.content > 0.5 ? r.vibes : null;
 }
 
 export function suggestDestinations(vibes: Vibe[], max = 8): Destination[] {
@@ -154,9 +265,44 @@ export const monthName = (month: number) => MONTHS[month - 1];
 export type Suggestion = { d: Destination; score: number; seasonal: boolean };
 
 /** Best vibe match first; among equals, places that are in season for the travel month. */
-export function rankDestinations(vibes: Vibe[], month: number, max = 8): Suggestion[] {
-  return DESTINATIONS.map((d) => ({ d, score: d.vibes.filter((v) => vibes.includes(v)).length, seasonal: inSeason(d, month) }))
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || Number(b.seasonal) - Number(a.seasonal))
-    .slice(0, max);
+// Extra landscape words per place, so descriptions like "green fields with big views" find the right spots.
+const SCENERY: Record<string, string> = {
+  Interlaken: "meadow meadows green field fields grass valley lake lakes view views alpine waterfall cabin",
+  Ella: "tea hills green fields grass valley view views train jungle waterfall quiet",
+  Banff: "lake lakes mountain view views cabin forest wildlife quiet canoe",
+  Queenstown: "lake lakes view views fjord mountain green hills cabin",
+  Chamonix: "meadow meadows mountain glacier view views alpine cabin snow ski",
+  "Lofoten Islands": "fjord view views sea cliffs northern lights aurora fishing cabin quiet",
+  "Reykjavík": "northern lights aurora glacier waterfall hot springs volcano black sand",
+  Patagonia: "glacier lake view views mountain wild remote trek",
+  Cusco: "valley green mountains view views ruins andes",
+  "La Fortuna": "volcano rainforest jungle hot springs waterfall wildlife view",
+  "Cape Town": "mountain view views wine coast penguins",
+  Bali: "rice terraces green jungle temple waterfall surf",
+  Kyoto: "garden gardens bamboo forest temple quiet",
+  Tulum: "jungle cenote ruins turquoise",
+  Maldives: "turquoise lagoon reef snorkel overwater",
+  Zanzibar: "turquoise reef spice",
+  Santorini: "sunset view views cliffs caldera",
+  "Amalfi Coast": "cliffs view views lemon sea",
+  Honolulu: "surf volcano hike turquoise",
+  Dubrovnik: "old town walls sea view",
+};
+
+/**
+ * Best destinations for the vibes. `terms` (words from the search) nudge places whose description
+ * mentions them ("lakes", "tea hills"…). With no vibes at all, returns popular in-season picks
+ * so a search never ends empty-handed.
+ */
+export function rankDestinations(vibes: Vibe[], month: number, max = 8, terms: string[] = []): Suggestion[] {
+  const scored = DESTINATIONS.map((d) => {
+    const text = new Set(normalize(`${d.name} ${d.blurb} ${SCENERY[d.name] ?? ""}`).split(" ").map(stemKey));
+    const boost = terms.filter((t) => text.has(t)).length;
+    return { d, score: d.vibes.filter((v) => vibes.includes(v)).length, seasonal: inSeason(d, month), boost };
+  });
+  const pool = vibes.length ? scored.filter((x) => x.score > 0) : scored;
+  return pool
+    .sort((a, b) => b.score + b.boost * 0.6 - (a.score + a.boost * 0.6) || Number(b.seasonal) - Number(a.seasonal) || b.d.vibes.length - a.d.vibes.length)
+    .slice(0, max)
+    .map(({ d, score, seasonal }) => ({ d, score, seasonal }));
 }

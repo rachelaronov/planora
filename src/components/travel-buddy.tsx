@@ -15,7 +15,7 @@ import { PackingCard } from "@/components/results/packing-card";
 import { describeWeather, forecastDays, getWeather, weatherStats, type Weather } from "@/lib/weather";
 import { generatePacking, mergePacking, normalizeItems, tripNights, tripStyle, type PackingItem } from "@/lib/packing";
 import { SectionTitle } from "@/components/results/shared";
-import { detectVibes, rankDestinations, type Destination, type Vibe } from "@/lib/destinations";
+import { detectVibes, findDestination, normalize, rankDestinations, readQuery, type Destination, type Vibe } from "@/lib/destinations";
 import { IdeasSection } from "@/components/results/ideas-section";
 import { ErrorNote, HowItWorks, IdleState, ResultsSkeleton } from "@/components/results/states";
 import { MountainStrip } from "@/components/brand/mountain-strip";
@@ -70,12 +70,14 @@ function tripSummary(t: Trip): string[] {
 
 export function TravelBuddy() {
   const [query, setQuery] = useState("");
+  // "describe": free text (places still work too) · "place": the user already knows where they're going
+  const [mode, setMode] = useState<"describe" | "place">("describe");
   const [trip, setTrip] = useState<Trip>(EMPTY_TRIP);
   const [showOptions, setShowOptions] = useState(false);
 
   const [view, setView] = useState<View>("idle");
   const [matches, setMatches] = useState<Place[]>([]);
-  const [ideas, setIdeas] = useState<{ query: string; vibes: Vibe[] } | null>(null);
+  const [ideas, setIdeas] = useState<{ query: string; vibes: Vibe[]; terms: string[] } | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
 
   const [place, setPlace] = useState<Place | null>(null);
@@ -127,25 +129,59 @@ export function TravelBuddy() {
     setError(null);
     setMatches([]);
 
-    const vibes = forcePlace ? null : detectVibes(q);
-    if (vibes) {
-      setIdeas({ query: q, vibes });
+    const r = readQuery(q);
+    const showIdeas = (vibes: Vibe[]) => {
+      setIdeas({ query: q, vibes, terms: r.terms });
       setView("ideas");
-      return;
+    };
+
+    {
+      // One of our curated places ("Bali", "take me to Kyoto")? Open it straight away.
+      const known = findDestination(q) ?? (!forcePlace && r.core ? findDestination(r.core) : undefined);
+      if (known) {
+        setIdeas(null);
+        return openIdea(known);
+      }
+    }
+
+    const vibes = forcePlace ? null : detectVibes(q);
+    const wordCount = normalize(q).split(" ").length;
+    if (!forcePlace) {
+      // Clearly a description: "beach", "a field of grass with insane views", "somewhere cheap with good food".
+      if (vibes && (wordCount === 1 || wordCount > 3)) return showIdeas(vibes);
+      if (r.vibes.length && r.content >= 3) return showIdeas(r.vibes);
     }
 
     setIdeas(null);
     setLoading(true);
     try {
-      const found = await searchPlaces(q);
-      if (found.length === 0) setError(`We couldn't find "${q}". Try another spelling, or describe a vibe like "beach and chill".`);
-      else {
+      // Try what was typed, then just the meaningful words, then the part before a comma ("Paris, France"),
+      // then without a trailing "city"/"town" ("Quebec City" is listed as "Québec").
+      const first = q.split(",")[0].trim();
+      const attempts = [...new Set([q, forcePlace ? "" : r.core, first, first.replace(/\s+(city|town)$/i, "")].filter(Boolean))];
+      let found: Place[] = [];
+      for (const a of attempts) {
+        found = await searchPlaces(a);
+        if (found.length) break;
+      }
+      // For longer text, only trust a place whose name actually appears in what was typed.
+      if (!forcePlace && wordCount > 3) found = found.filter((p) => normalize(q).includes(normalize(p.name)));
+      // Short vibe-like text ("palm beach", "green bay") counts as a place only on an exact name match.
+      if (vibes && !found.some((p) => normalize(p.name) === normalize(q))) found = [];
+
+      if (found.length) {
         // Results are ranked by population, so the first one is almost always right.
         await loadPlace(found[0], true);
         setMatches(found.slice(1));
+      } else if (forcePlace) {
+        setError(`We couldn't find a place called "${q}". Check the spelling, or switch to “Describe your trip”.`);
+      } else {
+        // Never a dead end: show the best ideas we can (popular picks if nothing matched).
+        showIdeas(vibes ?? r.vibes);
       }
     } catch {
-      setError("Search isn't responding right now. Check your connection and try again.");
+      if (!forcePlace && r.vibes.length) showIdeas(r.vibes);
+      else setError("Search isn't responding right now. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -211,20 +247,45 @@ export function TravelBuddy() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              runSearch(query);
+              runSearch(query, mode === "place");
             }}
             className="space-y-5"
           >
-            <div className="space-y-2">
-              <label htmlFor="destination" className="text-sm font-medium">
-                A place or a vibe
+            <div className="space-y-3">
+              <div className="bg-sand grid w-full grid-cols-2 rounded-full p-1 sm:inline-grid sm:w-auto" role="radiogroup" aria-label="How do you want to search?">
+                {(
+                  [
+                    { id: "describe", label: "Describe your trip", short: "Describe a trip" },
+                    { id: "place", label: "I know where I’m going", short: "I have a place" },
+                  ] as const
+                ).map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === o.id}
+                    onClick={() => {
+                      setMode(o.id);
+                      document.getElementById("destination")?.focus();
+                    }}
+                    className={`rounded-full px-3 py-1.5 text-sm whitespace-nowrap transition-colors sm:px-4 ${
+                      mode === o.id ? "bg-cobalt text-moon font-medium shadow-sm" : "text-muted-foreground hover:text-ink"
+                    }`}
+                  >
+                    <span className="sm:hidden">{o.short}</span>
+                    <span className="hidden sm:inline">{o.label}</span>
+                  </button>
+                ))}
+              </div>
+              <label htmlFor="destination" className="block text-sm font-medium">
+                {mode === "describe" ? "What kind of trip are you dreaming of?" : "Where are you going?"}
               </label>
               <div className="flex gap-2">
                 <Input
                   id="destination"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Tokyo, Portugal, beach and chill…"
+                  placeholder={mode === "describe" ? "e.g. green fields with huge views, beach and chill…" : "e.g. Tokyo, Lisbon, Banff"}
                   className="h-11 text-base"
                   autoComplete="off"
                 />
@@ -233,6 +294,7 @@ export function TravelBuddy() {
                   Search
                 </Button>
               </div>
+              {mode === "describe" && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {QUICK_VIBES.map((v) => (
                   <button
@@ -248,6 +310,7 @@ export function TravelBuddy() {
                   </button>
                 ))}
               </div>
+              )}
             </div>
 
             <div>
@@ -317,6 +380,8 @@ export function TravelBuddy() {
       {view === "idle" && !loading && (
         <IdleState
           onTry={(q) => {
+            // The "Tokyo" example is a place; the others are descriptions.
+            setMode(findDestination(q) ? "place" : "describe");
             setQuery(q);
             runSearch(q);
           }}
@@ -328,12 +393,15 @@ export function TravelBuddy() {
         <IdeasSection
           query={ideas.query}
           vibes={ideas.vibes}
-          list={rankDestinations(ideas.vibes, month)}
+          list={rankDestinations(ideas.vibes, month, 8, ideas.terms)}
           month={month}
           opening={opening}
           selected={view === "place" ? (place?.name ?? null) : null}
           onOpen={openIdea}
-          onSearchAsPlace={() => runSearch(ideas.query, true)}
+          onSearchAsPlace={() => {
+            setMode("place");
+            runSearch(ideas.query, true);
+          }}
         />
       )}
 
