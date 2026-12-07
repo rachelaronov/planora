@@ -2,15 +2,17 @@ import { Logo } from "@/components/brand/logo";
 import { HeroScene } from "@/components/brand/hero-scene";
 import { NightScene } from "@/components/brand/night-scene";
 import { TravelBuddy } from "@/components/travel-buddy";
+import { PlanLink } from "@/components/plan/plan-link";
 
 export default function Home() {
   return (
     <div className="min-h-dvh">
       <header className="bg-cobalt font-body sticky top-0 z-30 [--logo-letters:#f3e9c6] [--logo-people:#f6b73c]">
-        <div className="mx-auto flex h-14 max-w-5xl items-center px-4 sm:h-16 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:h-16 sm:px-6">
           <a href="/" aria-label="Planora home" className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-moon">
             <Logo className="h-9 w-auto sm:h-11" />
           </a>
+          <PlanLink />
         </div>
       </header>
 

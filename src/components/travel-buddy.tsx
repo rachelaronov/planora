@@ -19,6 +19,8 @@ import { detectVibes, findDestination, normalize, rankDestinations, readQuery, t
 import { IdeasSection } from "@/components/results/ideas-section";
 import { ErrorNote, HowItWorks, IdleState, ResultsSkeleton } from "@/components/results/states";
 import { MountainStrip } from "@/components/brand/mountain-strip";
+import { MyPlan, type PlanDraft } from "@/components/plan/my-plan";
+import { EMPTY_FLIGHT, EMPTY_STAY, newId, usePlan } from "@/lib/plan";
 
 const CHIP =
   "bg-moon/10 text-moon ring-moon/25 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 [&_svg]:size-3.5";
@@ -89,6 +91,27 @@ export function TravelBuddy() {
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(0);
   const [hydrated, setHydrated] = useState(false);
+  const { plan, setPlan } = usePlan();
+  const [planDraft, setPlanDraft] = useState<PlanDraft | null>(null);
+
+  /** Open the My plan form, pre-filled from the current search so there's little to type. */
+  function addToPlan(kind: "flight" | "stay") {
+    const city = place?.name ?? "";
+    if (kind === "flight") {
+      // If the outbound flight is already saved, offer the return leg next.
+      const hasOutbound = plan.some((p) => p.kind === "flight" && p.to === city && p.date === trip.depart);
+      const back = hasOutbound && !trip.oneWay && trip.ret;
+      setPlanDraft({
+        isNew: true,
+        item: back
+          ? { ...EMPTY_FLIGHT, id: newId(), from: city, to: trip.origin, date: trip.ret }
+          : { ...EMPTY_FLIGHT, id: newId(), from: trip.origin, to: city, date: trip.depart },
+      });
+    } else {
+      setPlanDraft({ isNew: true, item: { ...EMPTY_STAY, id: newId(), city, checkin: trip.depart, checkout: trip.oneWay ? "" : trip.ret } });
+    }
+    setTimeout(() => document.getElementById("my-plan")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
 
   // Restore last trip
   useEffect(() => {
@@ -466,13 +489,13 @@ export function TravelBuddy() {
           {/* Flights */}
           <section className="space-y-4">
             <SectionTitle n={base + 1}>Flights</SectionTitle>
-            <FlightsCard place={place} trip={trip} setTrip={patchTrip} />
+            <FlightsCard place={place} trip={trip} setTrip={patchTrip} onAddToPlan={() => addToPlan("flight")} />
           </section>
 
           {/* Stays */}
           <section className="space-y-4">
             <SectionTitle n={base + 2}>Stays</SectionTitle>
-            <StaysCards place={place} trip={trip} />
+            <StaysCards place={place} trip={trip} onAddToPlan={() => addToPlan("stay")} />
           </section>
 
           {/* Weather + packing */}
@@ -489,6 +512,7 @@ export function TravelBuddy() {
           </section>
         </section>
       )}
+      <MyPlan plan={plan} setPlan={setPlan} draft={planDraft} setDraft={setPlanDraft} onAdd={addToPlan} />
       <HowItWorks />
     </div>
   );

@@ -7,7 +7,17 @@ import { flightOptions } from "@/lib/links";
 import type { Place, Trip } from "@/lib/trip";
 import { Label, LinkButton, Stepper } from "./shared";
 
-export function FlightsCard({ place, trip, setTrip }: { place: Place; trip: Trip; setTrip: (t: Partial<Trip>) => void }) {
+export function FlightsCard({
+  place,
+  trip,
+  setTrip,
+  onAddToPlan,
+}: {
+  place: Place;
+  trip: Trip;
+  setTrip: (t: Partial<Trip>) => void;
+  onAddToPlan: () => void;
+}) {
   const options = flightOptions(place, trip);
   return (
     <Card className="rounded-card shadow-poster border-0">
@@ -90,6 +100,16 @@ export function FlightsCard({ place, trip, setTrip }: { place: Place; trip: Trip
           {!trip.origin && (
             <p className="text-muted-foreground text-xs">Tip: add where you’re flying from. Otherwise Google guesses from your location.</p>
           )}
+        </div>
+        <div className="bg-sand/70 flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm">
+          <span className="text-ink/80">Booked a flight? Save the details to your trip.</span>
+          <button
+            type="button"
+            onClick={onAddToPlan}
+            className="text-cobalt hover:bg-cobalt hover:text-moon border-cobalt rounded-full border-2 px-3 py-1 text-xs font-semibold transition-colors"
+          >
+            + Add to My plan
+          </button>
         </div>
       </CardContent>
     </Card>

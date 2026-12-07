@@ -14,7 +14,7 @@ function fmt(iso: string) {
   return new Date(`${iso}T12:00`).toLocaleDateString("en", { month: "short", day: "numeric" });
 }
 
-export function StaysCards({ place, trip }: { place: Place; trip: Trip }) {
+export function StaysCards({ place, trip, onAddToPlan }: { place: Place; trip: Trip; onAddToPlan: () => void }) {
   const n = nights(trip);
   const when =
     n != null && n > 0
@@ -76,6 +76,16 @@ export function StaysCards({ place, trip }: { place: Place; trip: Trip }) {
         “Sort by price” and the price filter on each, and turn on Airbnb’s “Display total price” so cleaning and service fees are
         included. Booking.com prices sometimes exclude local taxes, so check the final total before you choose.
       </p>
+    </div>
+    <div className="bg-sand/70 flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm">
+      <span className="text-ink/80">Booked a place to stay? Save the details to your trip.</span>
+      <button
+        type="button"
+        onClick={onAddToPlan}
+        className="text-cobalt hover:bg-cobalt hover:text-moon border-cobalt rounded-full border-2 px-3 py-1 text-xs font-semibold transition-colors"
+      >
+        + Add to My plan
+      </button>
     </div>
     </div>
   );
