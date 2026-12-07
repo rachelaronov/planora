@@ -10,6 +10,7 @@ import { COUNTRIES, countryName } from "@/lib/countries";
 import { FlightsCard } from "@/components/results/flights-card";
 import { StaysCards } from "@/components/results/stays-cards";
 import { GettingAround } from "@/components/results/getting-around";
+import { TownScene } from "@/components/brand/town-scene";
 import { VisaCard } from "@/components/results/visa-card";
 import { WeatherSection } from "@/components/results/weather-section";
 import { PackingCard } from "@/components/results/packing-card";
@@ -509,6 +510,9 @@ export function TravelBuddy() {
           {/* Getting around */}
           <section className="space-y-4">
             <SectionTitle n={base + 3}>Getting around</SectionTitle>
+            <div className="grain rounded-card shadow-poster relative overflow-hidden bg-[var(--color-pink)]">
+              <TownScene className="block h-[clamp(140px,19vw,230px)] w-full" />
+            </div>
             <GettingAround place={place} trip={trip} onAddToPlan={addToPlan} />
           </section>
 

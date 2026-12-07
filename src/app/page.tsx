@@ -3,6 +3,7 @@ import { HeroScene } from "@/components/brand/hero-scene";
 import { NightScene } from "@/components/brand/night-scene";
 import { TravelBuddy } from "@/components/travel-buddy";
 import { PlanLink } from "@/components/plan/plan-link";
+import { ScrollTraveler } from "@/components/brand/scroll-traveler";
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
           </a>
           <PlanLink />
         </div>
+        <ScrollTraveler />
       </header>
 
       {/* Hero: sunset beach poster */}
