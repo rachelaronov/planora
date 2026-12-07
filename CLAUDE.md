@@ -1,6 +1,6 @@
-# Travel Buddy: notes for Claude
+# Planora: notes for Claude
 
-Single-page travel companion. Next.js 15 (App Router) + TypeScript + Tailwind CSS v4 + shadcn/ui (new-york, neutral).
+Planora (formerly Travel Buddy) is a single-page travel companion. Next.js 15 (App Router) + TypeScript + Tailwind CSS v4 + shadcn/ui (new-york, neutral).
 Live: https://travel-buddy-mu-sandy.vercel.app · Repo: github.com/rachelaronov/travel-buddy
 
 ## Rules
@@ -8,6 +8,7 @@ Live: https://travel-buddy-mu-sandy.vercel.app · Repo: github.com/rachelaronov/
 - **Free only.** No paid APIs, no API keys, no accounts, no backend. Flights and stays are deep links to the real sites.
 - **Save tokens.** Make small, targeted edits; don't rewrite or re-read whole files unnecessarily. Verify visually only when a change is visual.
 - **Design:** clean, minimal, spacious, mobile-first. Neutral palette; colour only for status (visa, rain, season). No decorative clutter.
+- The app is called **Planora** in all user-facing text. Internal names (`travel-buddy.tsx`, `TravelBuddy`, the localStorage key `travel-buddy`, the repo and the Vercel project) still use the old name on purpose: changing the storage key would wipe users' saved trips.
 - Keep everything on one page (`src/app/page.tsx` → `TravelBuddy`).
 
 ## Running it
@@ -50,4 +51,4 @@ npm run build      # stop `npm run dev` first: they share .next/
 ## Deploying
 
 Vercel (Hobby, team "RACD") is connected to GitHub: every push to `main` redeploys automatically. No environment variables.
-Git commits use a placeholder identity set for this repo only ("Travel Buddy Dev <dev@example.com>").
+Git commits use a placeholder identity set for this repo only ("Planora Dev <dev@example.com>").

@@ -78,7 +78,7 @@ export function HowItWorks() {
           <ExternalLink className="mt-1 size-3.5 shrink-0" />
           <span>
             Flight and stay buttons open the <span className="text-foreground">real sites</span> (Google Flights, Booking.com, Airbnb) in a
-            new tab with your search filled in. You compare, book and pay there. Travel Buddy never sees your payment details.
+            new tab with your search filled in. You compare, book and pay there. Planora never sees your payment details.
           </span>
         </li>
         <li className="flex gap-2">

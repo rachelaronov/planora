@@ -5,7 +5,7 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Travel Buddy",
+  title: "Planora",
   description: "Weather, local info and a packing list for your next trip.",
 };
 

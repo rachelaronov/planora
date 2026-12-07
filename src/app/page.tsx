@@ -9,7 +9,7 @@ export default function Home() {
           <div className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg">
             <Plane className="size-4" />
           </div>
-          <span className="text-lg font-semibold tracking-tight">Travel Buddy</span>
+          <span className="text-lg font-semibold tracking-tight">Planora</span>
         </div>
       </header>
 

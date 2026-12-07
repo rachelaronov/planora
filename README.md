@@ -1,4 +1,4 @@
-# Travel Buddy
+# Planora
 
 A free, single-page travel companion. Type a place ("Tokyo") or a vibe ("beach and chill") and get:
 
