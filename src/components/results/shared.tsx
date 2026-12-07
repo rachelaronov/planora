@@ -17,7 +17,16 @@ export function Stepper({ value, onChange, min = 1, max = 20, label }: { value: 
 
 export function LinkButton({ href, children, variant = "default" }: { href: string; children: React.ReactNode; variant?: "default" | "outline" }) {
   return (
-    <Button asChild size="lg" variant={variant} className="w-full">
+    <Button
+      asChild
+      size="lg"
+      variant={variant}
+      className={`w-full font-semibold motion-safe:active:translate-y-px ${
+        variant === "outline"
+          ? "border-cobalt text-cobalt hover:bg-cobalt hover:text-moon border-2 bg-transparent"
+          : "bg-sunset text-ink hover:bg-sunset-deep"
+      }`}
+    >
       <a href={href} target="_blank" rel="noopener noreferrer">
         {children}
         <ExternalLink />
@@ -28,8 +37,8 @@ export function LinkButton({ href, children, variant = "default" }: { href: stri
 
 export function SectionTitle({ n, children }: { n: number; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-3 text-lg font-semibold tracking-tight">
-      <span className="bg-muted text-muted-foreground flex size-6 items-center justify-center rounded-full text-xs font-medium">{n}</span>
+    <h2 className="font-display text-cobalt flex items-center gap-3 text-2xl tracking-wide uppercase sm:text-3xl">
+      <span className="bg-sunset text-ink font-body flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold">{n}</span>
       {children}
     </h2>
   );

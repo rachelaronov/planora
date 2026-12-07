@@ -26,10 +26,67 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* ==========================================================================
+   Planora design system (vintage travel poster)
+   Core: cobalt + sunset orange + sand cream. Others are used sparingly.
+   ========================================================================== */
+@theme {
+  /* Core */
+  --color-cobalt: #1f3fa8;        /* sky / night, brand */
+  --color-cobalt-deep: #142a78;   /* hover, night sky */
+  --color-sunset: #f28a1a;        /* main accent, buttons (use ink text on it) */
+  --color-sunset-deep: #d9700a;
+  --color-sand: #f4ebd9;          /* page background */
+  --color-moon: #f3e9c6;          /* cream highlight, text on cobalt */
+  --color-ink: #16181f;           /* text + people silhouettes */
+  /* Supporting (sparingly) */
+  --color-coral: #e8392b;         /* surfboards, highlights */
+  --color-moss: #6b7a2a;
+  --color-valley: #5dbb4a;
+  --color-sea: #2bb3c9;
+  --color-mist: #adc5d6;          /* distant mountains */
+  --color-pink: #f06c8f;
+  --color-gold: #f6b73c;
+
+  /* Type */
+  --font-display: var(--font-bowlby), "Arial Black", sans-serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+
+  /* Shape */
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+  --shadow-poster: 0 1px 0 rgb(22 24 31 / 0.06), 0 10px 30px -12px rgb(20 42 120 / 0.25);
+  --shadow-lift: 0 2px 0 rgb(22 24 31 / 0.08), 0 18px 40px -14px rgb(20 42 120 / 0.35);
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fine speckled grain, like a hand-printed poster. Add .grain to any section. */
+/* footer campfire flicker */
+.pl-fire { transform-box: fill-box; transform-origin: center bottom; animation: pl-fire 0.9s ease-in-out infinite alternate; }
+@keyframes pl-fire { to { transform: scaleY(0.82) scaleX(1.08); } }
+@media (prefers-reduced-motion: reduce) { .pl-fire { animation: none; } }
+
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.09 0 0 0 0 0.12 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #f4ebd9; /* sand */
+  --foreground: #16181f; /* ink */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
@@ -43,26 +100,6 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.185 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-  }
 }
 
 @layer base {

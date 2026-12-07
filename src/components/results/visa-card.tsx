@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CircleCheck, CircleAlert, CircleX, ExternalLink, FileText, Loader2 } from "lucide-react";
+import { ArrowUpRight, CircleCheck, CircleAlert, CircleX, FileText, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { COUNTRIES, countryName } from "@/lib/countries";
 import { visaRequirement, type VisaResult } from "@/lib/visa";
@@ -30,16 +30,19 @@ export function VisaCard({ place, trip, setTrip }: { place: Place; trip: Trip; s
 
   const tone =
     result?.kind === "free" || result?.kind === "home"
-      ? { Icon: CircleCheck, cls: "text-emerald-600 dark:text-emerald-400" }
+      ? { Icon: CircleCheck, cls: "text-moss", stamp: "border-valley bg-valley/10" }
       : result?.kind === "required" || result?.kind === "banned"
-        ? { Icon: CircleX, cls: "text-red-600 dark:text-red-400" }
-        : { Icon: CircleAlert, cls: "text-amber-600 dark:text-amber-400" };
+        ? { Icon: CircleX, cls: "text-coral", stamp: "border-coral bg-coral/10" }
+        : { Icon: CircleAlert, cls: "text-sunset-deep", stamp: "border-gold bg-gold/15" };
 
   return (
-    <Card>
+    <Card className="rounded-card shadow-poster border-0">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="size-4" /> Visa requirements
+        <CardTitle className="flex items-center gap-2.5 text-lg">
+          <span className="bg-cobalt text-moon flex size-8 items-center justify-center rounded-full">
+            <FileText className="size-4" />
+          </span>
+          Visa requirements
         </CardTitle>
         <CardDescription>Entry rules for {place.country} based on your passport.</CardDescription>
       </CardHeader>
@@ -50,7 +53,7 @@ export function VisaCard({ place, trip, setTrip }: { place: Place; trip: Trip; s
             id="v-passport"
             value={trip.passport}
             onChange={(e) => setTrip({ passport: e.target.value })}
-            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border bg-transparent px-3 text-base shadow-xs md:text-sm outline-none focus-visible:ring-[3px]"
+            className="border-input focus-visible:border-cobalt focus-visible:ring-cobalt/30 h-10 w-full rounded-lg border bg-white px-3 text-base shadow-xs md:text-sm outline-none focus-visible:ring-[3px]"
           >
             <option value="">Choose a country…</option>
             {COUNTRIES.map((c) => (
@@ -70,11 +73,12 @@ export function VisaCard({ place, trip, setTrip }: { place: Place; trip: Trip; s
         ) : failed ? (
           <p className="text-muted-foreground text-sm">Visa info couldn’t be loaded. Try again in a moment.</p>
         ) : result ? (
-          <div className="bg-muted/50 flex items-start gap-3 rounded-lg p-4">
-            <tone.Icon className={`mt-0.5 size-5 shrink-0 ${tone.cls}`} />
+          /* passport stamp */
+          <div className={`inline-flex max-w-full -rotate-1 items-start gap-3 rounded-xl border-[3px] border-double px-5 py-4 ${tone.stamp}`}>
+            <tone.Icon className={`mt-1 size-6 shrink-0 ${tone.cls}`} />
             <div>
-              <p className="font-medium">{result.label}</p>
-              <p className="text-muted-foreground text-sm">
+              <p className="font-display text-ink text-xl leading-tight uppercase">{result.label}</p>
+              <p className="text-ink/70 mt-1 text-sm">
                 {countryName(trip.passport)} passport → {place.country}
               </p>
             </div>
@@ -85,12 +89,17 @@ export function VisaCard({ place, trip, setTrip }: { place: Place; trip: Trip; s
 
         <div className="space-y-2">
           <p className="text-sm font-medium">Official sources</p>
-          <ul className="space-y-1.5">
+          <ul className="grid gap-2 sm:grid-cols-2">
             {officialVisaLinks(place.country_code, place.country, trip.passport).map((l) => (
               <li key={l.url}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline">
+                <a
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group hover:border-sunset hover:shadow-poster flex h-full items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 text-sm font-medium transition-all motion-safe:hover:-translate-y-0.5"
+                >
                   {l.label}
-                  <ExternalLink className="text-muted-foreground size-3.5" />
+                  <ArrowUpRight className="text-muted-foreground group-hover:text-sunset-deep size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
                 </a>
               </li>
             ))}

@@ -7,7 +7,8 @@ Live: https://planora-travel.vercel.app (old address travel-buddy-mu-sandy.verce
 
 - **Free only.** No paid APIs, no API keys, no accounts, no backend. Flights and stays are deep links to the real sites.
 - **Save tokens.** Make small, targeted edits; don't rewrite or re-read whole files unnecessarily. Verify visually only when a change is visual.
-- **Design:** clean, minimal, spacious, mobile-first. Neutral palette; colour only for status (visa, rain, season). No decorative clutter.
+- **Design (redesign in progress, section by section):** flat vintage travel poster look, calm and easy to use, mobile-first. Core colours cobalt + sunset orange + sand/cream; tokens, fonts (Bowlby One display, DM Sans body) and `.grain` texture live in `src/app/globals.css`. Orange buttons use ink text (contrast). Light theme only. Illustrations are hand-drawn inline SVG (no stock photos); motion respects `prefers-reduced-motion`. Ask before adding any library.
+- **Logo:** approved wordmark in `public/brand/planora-logo.svg` (cream letters + gold people on cobalt); `src/components/brand/logo.tsx` is generated from it. Icon = `src/app/icon.svg`. Logo classes are prefixed `pl-` so they can't clash with page CSS.
 - The app is called **Planora** in all user-facing text. Internal names (`travel-buddy.tsx`, `TravelBuddy`, the localStorage key `travel-buddy`) still use the old name on purpose: changing the storage key would wipe users' saved trips.
 - Keep everything on one page (`src/app/page.tsx` → `TravelBuddy`).
 

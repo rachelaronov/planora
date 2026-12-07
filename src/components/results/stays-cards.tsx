@@ -28,10 +28,13 @@ export function StaysCards({ place, trip }: { place: Place; trip: Trip }) {
   return (
     <div className="space-y-4">
     <div className="grid gap-4 sm:grid-cols-2">
-      <Card>
+      <Card className="rounded-card shadow-poster border-0">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BedDouble className="size-4" /> Hotels
+          <CardTitle className="flex items-center gap-2.5 text-lg">
+            <span className="bg-cobalt text-moon flex size-8 items-center justify-center rounded-full">
+              <BedDouble className="size-4" />
+            </span>
+            Hotels
           </CardTitle>
           <CardDescription>Hotels, hostels and guesthouses in {place.name}.</CardDescription>
         </CardHeader>
@@ -44,10 +47,13 @@ export function StaysCards({ place, trip }: { place: Place; trip: Trip }) {
           <LinkButton href={bookingUrl(place, trip)}>View hotels on Booking</LinkButton>
         </CardContent>
       </Card>
-      <Card>
+      <Card className="rounded-card shadow-poster border-0">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Home className="size-4" /> Homes & apartments
+          <CardTitle className="flex items-center gap-2.5 text-lg">
+            <span className="bg-sunset text-ink flex size-8 items-center justify-center rounded-full">
+              <Home className="size-4" />
+            </span>
+            Homes & apartments
           </CardTitle>
           <CardDescription>Whole places and rooms in {place.name}.</CardDescription>
         </CardHeader>
@@ -63,8 +69,8 @@ export function StaysCards({ place, trip }: { place: Place; trip: Trip }) {
         </CardContent>
       </Card>
     </div>
-    <div className="bg-muted/50 text-muted-foreground flex gap-3 rounded-lg p-4 text-sm">
-      <Info className="mt-0.5 size-4 shrink-0" />
+    <div className="bg-moon border-gold text-ink/75 flex gap-3 rounded-r-xl border-l-4 p-4 text-sm">
+      <Info className="text-sunset-deep mt-0.5 size-4 shrink-0" />
       <p>
         <span className="text-foreground font-medium">Comparing prices?</span> Both sites open with your dates and guests filled in. Use
         “Sort by price” and the price filter on each, and turn on Airbnb’s “Display total price” so cleaning and service fees are

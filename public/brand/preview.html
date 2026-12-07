@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Planora logo preview</title>
+<style>
+ body{margin:0;font-family:system-ui;background:#f4ebd9;color:#16181f}
+ .row{display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:28px 32px}
+ .sand{background:#f4ebd9}.cobalt{background:#1f3fa8;--logo-letters:#f3e9c6;--logo-people:#f6b73c}.night{background:#142a78;--logo-letters:#f3e9c6}
+ .logo svg{display:block;height:auto}
+ h2{font:600 13px system-ui;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:0 0 4px;width:100%}
+ .cobalt h2,.night h2{color:#f3e9c6}
+</style></head><body>
+<div class="row sand"><h2>Wordmark on sand (hover to animate)</h2><div class="logo" data-w="560"></div></div>
+<div class="row cobalt"><h2>On cobalt</h2><div class="logo" data-w="420"></div></div>
+<div class="row sand"><h2>Small sizes: 200px · 140px · 100px</h2><div class="logo" data-w="200"></div><div class="logo" data-w="140"></div><div class="logo" data-w="100"></div></div>
+<div class="row sand"><h2>Icon: 128 · 64 · 32 · 16px</h2>
+ <img src="planora-icon.svg" width="128"><img src="planora-icon.svg" width="64"><img src="planora-icon.svg" width="32"><img src="planora-icon.svg" width="16"></div>
+<script>
+fetch('planora-logo.svg').then(r=>r.text()).then(t=>document.querySelectorAll('.logo').forEach(el=>{el.innerHTML=t;el.firstElementChild.setAttribute('width',el.dataset.w)}));
+</script></body></html>

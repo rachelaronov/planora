@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Planora">
+  <defs><clipPath id="r"><rect width="64" height="64" rx="15"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="64" fill="#1f3fa8"/>
+    <circle cx="42" cy="40" r="15" fill="#f28a1a"/>
+    <path d="M0 50 Q12 45.5 24 50 T48 50 T72 50 V64 H0Z" fill="#2bb3c9"/>
+    <path d="M0 56 Q12 52.5 24 56 T48 56 T72 56 V64 H0Z" fill="#f4ebd9"/>
+    <path fill="#f3e9c6" fill-rule="evenodd" transform="translate(12 10) scale(0.38)"
+      d="M2 2L36 0C56 0 64 14 64 31C64 50 52 62 32 62L26 62L27 100L1 99Z M26 21L26 43L31 43C38 43 41 38 41 32C41 25 38 21 31 21Z"/>
+    <!-- tiny surfer on the wave -->
+    <ellipse cx="45" cy="48.6" rx="4.4" ry="0.9" fill="#e8392b" transform="rotate(-8 45 48.6)"/>
+    <path d="M42.8 48.2 L44.2 44.6 L45.6 44.4 L47.4 48.2 L46.2 48.2 L45 45.8 L43.9 48.2Z M44.1 44.8 L43.4 40.6 L45.4 40.6 L45.8 44.6Z M43.6 41.8 L40.6 43.4 L40.9 44 L43.8 42.8Z" fill="#16181f"/>
+    <circle cx="44.2" cy="38.8" r="1.4" fill="#16181f"/>
+  </g>
+</svg>

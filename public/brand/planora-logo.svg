@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pl-logo" viewBox="-6 -40 500 146" role="img" aria-label="Planora">
+  <style>
+    .pl-letters { fill: var(--logo-letters, #1f3fa8); }
+    .pl-ink { fill: var(--logo-people, #16181f); }
+    .pl-ink-s { stroke: var(--logo-people, #16181f); fill: none; stroke-linecap: round; }
+    .pl-red { fill: #e8392b; } .pl-pink { fill: #f06c8f; } .pl-sun { fill: #f28a1a; } .pl-gold { fill: #f6b73c; } .pl-snow { fill: #ffffff; }
+    .pl-anim { transform-box: fill-box; transform-origin: center bottom; }
+    .pl-bob   { animation: pl-bob 2.4s ease-in-out 0.3s 2; }
+    .pl-ski   { animation: pl-ski 2.6s ease-in-out 0.2s 2; }
+    .pl-step  { animation: pl-step 1.6s ease-in-out 0.4s 3; }
+    .pl-flick { animation: pl-flick 0.9s ease-in-out infinite alternate; }
+    svg.pl-logo:hover .pl-bob, svg.pl-logo:hover .pl-ski, svg.pl-logo:hover .pl-step { animation-iteration-count: infinite; }
+    @keyframes pl-bob   { 50% { transform: translateY(-2px) rotate(-3deg); } }
+    @keyframes pl-ski   { 50% { transform: translateX(4px); } }
+    @keyframes pl-step  { 50% { transform: translateX(-1.5px) translateY(-0.6px); } }
+    @keyframes pl-flick { to { transform: scaleY(0.78) scaleX(1.08); } }
+    @media (prefers-reduced-motion: reduce) { .pl-bob, .pl-ski, .pl-step, .pl-flick { animation: none; } }
+  </style>
+  <defs>
+    <!-- soft gouache mottling, like the paint in the reference lettering -->
+    <filter id="pl-paint" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="7" result="n"/>
+      <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.1 -0.03" result="w"/>
+      <feComposite in="w" in2="SourceAlpha" operator="in" result="m"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="m"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Letters: tall, condensed, hand-cut (slightly uneven edges on purpose) -->
+  <g class="pl-letters" fill-rule="evenodd" filter="url(#pl-paint)">
+    <path d="M2 2L36 0C56 0 64 14 64 31C64 50 52 62 32 62L26 62L27 100L1 99Z M26 21L26 43L31 43C38 43 41 38 41 32C41 25 38 21 31 21Z"/>
+    <path d="M70 2L94 0L95 77L133 75.5L134 100L69 99Z"/>
+    <path d="M147 100L160 2L190 0L206 99L183 100L180 80L167 80L165 100Z M169 62L178 62L175 25L172 25Z"/>
+    <path d="M214 99L215 1L238 0L258 55L257 1L279 0L280 100L258 100L237 45L237 100Z"/>
+    <path d="M317 -1C337 -1 348 21 348 50C348 79 337 101 317 101C297 101 286 79 286 50C286 21 297 -1 317 -1Z M317 20C311 20 308 32 308 50C308 68 311 80 317 80C323 80 326 68 326 50C326 32 323 20 317 20Z"/>
+    <path d="M355 1L388 0C409 0 417 14 417 30C417 43 411 52 402 56L420 99L396 100L382 61L378 61L379 100L354 99Z M378 20L378 43L385 43C392 43 395 38 395 31C395 24 392 20 385 20Z"/>
+    <path d="M424 100L436 -3L468 3L483 99L460 100L457 80L444 80L442 100Z M446 62L455 62L452 27L449 27Z"/>
+  </g>
+
+  <!-- L: hiker in a pink jacket with a red pack, walking up toward the stem -->
+  <g transform="translate(117 75.8) scale(1.25)">
+    <g class="pl-anim pl-step">
+      <path class="pl-ink-s" stroke-width="0.9" d="M-4.6 -12 L-7.4 0"/>
+      <path class="pl-ink" d="M-4.4 0 L-1.4 -9.4 L2 -9.4 L4.2 0 L2.2 0 L0.4 -5.2 L-2.4 0Z"/>
+      <path class="pl-red" d="M1.4 -18.6 C4.6 -18.8 5.6 -17 5.4 -14 L5.2 -10.6 L1.6 -10.4Z"/>
+      <path class="pl-pink" d="M-2.6 -9.2 L-3.2 -16.6 C-3 -18.6 1.4 -19 2.2 -17 L2.4 -9.2Z"/>
+      <path class="pl-pink" d="M-2.6 -15.6 L-5 -12.2 L-4.2 -11.4 L-1.4 -14Z"/>
+      <circle class="pl-ink" cx="-0.6" cy="-20.6" r="2.5"/>
+    </g>
+  </g>
+
+  <!-- N: yellow tent on the left stem; camper on a camp chair by a campfire on the right -->
+  <g transform="translate(226.5 0) scale(1.35) translate(-226.5 0)">
+    <path class="pl-gold" d="M216 0L226.5 -15L237 0Z"/>
+    <path class="pl-sun" d="M226.5 -15L237 0L231 0Z"/>
+    <path class="pl-ink" opacity="0.85" d="M224 0L226.5 -6.5L229 0Z"/>
+  </g>
+  <g transform="translate(262 0) scale(1.35)">
+    <path class="pl-ink-s" stroke-width="0.9" d="M-3.4 -7 L-4.4 0 M1.4 -7 L0.6 0 M-3.6 -7 L-4.4 -13.6"/>
+    <path class="pl-ink" d="M-2.4 -7.8 L5 -7.8 L5.6 0 L3.8 0 L3.4 -5.4 L-2.4 -5.4Z"/>
+    <path class="pl-red" d="M-3 -7 L-3.2 -14.2 C-3 -16.4 1.8 -16.6 2.4 -14.4 L2.6 -7Z"/>
+    <path class="pl-red" d="M1.4 -13.4 L5.4 -10.6 L5 -9.6 L0.8 -11.6Z"/>
+    <circle class="pl-ink" cx="-0.2" cy="-18.4" r="2.4"/>
+    <path class="pl-sun" d="M-2.6 -19.4 C-2.4 -22.6 2.2 -22.6 2.2 -19.4Z"/>
+    <path class="pl-ink" d="M7.6 -0.2 L14.8 -1.6 L15 -0.4 L7.8 1Z M8 -1.6 L15 0.2 L14.8 1.2 L7.8 -0.4Z"/>
+    <g class="pl-anim pl-flick">
+      <path class="pl-gold" d="M11.4 -10.4 C8 -6 8.2 -2.6 11.4 -1.4 C14.6 -2.6 14.8 -6 11.4 -10.4Z"/>
+      <path class="pl-sun" d="M11.4 -6.6 C10 -4.4 10.1 -2.6 11.4 -2 C12.7 -2.6 12.8 -4.4 11.4 -6.6Z"/>
+    </g>
+  </g>
+
+  <!-- O: surfer silhouette on a red board, riding the shoulder of the O -->
+  <g transform="translate(331.1 5.4) rotate(42) scale(1.4)">
+    <g class="pl-anim pl-bob">
+      <path class="pl-red" d="M-10 -1.4 C-6 -2.8 6 -2.8 10.4 -1.6 C6 0.2 -6 0.2 -10 -1.4Z"/>
+      <path class="pl-ink" d="M-4.4 -2 L-2.4 -8.6 L0.6 -9 L3.6 -2 L1.8 -2 L0 -6.2 L-2.6 -2Z"/>
+      <path class="pl-ink" d="M-2.6 -8.4 L-3.6 -15.4 C-3.2 -16.8 -0.4 -16.8 0 -15.4 L0.8 -8.8Z"/>
+      <path class="pl-ink" d="M-3 -14 L-9 -11.6 L-8.6 -10.6 L-2.6 -12.4Z M-0.6 -14 L4.8 -15.8 L5 -14.8 L-0.2 -12.6Z"/>
+      <circle class="pl-ink" cx="-1.8" cy="-18.4" r="2.4"/>
+    </g>
+  </g>
+
+  <!-- A: skier in a red jacket, tucked low with poles back, carving down the top of the A -->
+  <g transform="translate(451 0.2) rotate(10.6) scale(1.4)">
+    <g class="pl-anim pl-ski">
+      <path class="pl-snow" opacity="0.9" stroke="#adc5d6" stroke-width="0.4" d="M-13 -0.6 C-16 -3 -18 -2 -19 -4 C-16 -5 -14 -3.6 -12 -2.4Z"/>
+      <path class="pl-ink" d="M-11 -1.4 L11 -1.4 C13 -1.4 14 -2.6 14.4 -4 L15.2 -3.8 C14.8 -1.4 13.4 0 11 0 L-11 0Z"/>
+      <path class="pl-ink" d="M-1.6 -1.4 L2.6 -7.2 L4.6 -6 L1.4 -1.4Z M-3.4 -1.4 L-1.2 -6.4 L1 -6 L-0.6 -1.4Z"/>
+      <path class="pl-ink" d="M2.8 -7.4 L-3.2 -9.6 L-3.6 -7 L1 -5.4Z"/>
+      <path class="pl-red" d="M-3.6 -8.6 L-0.2 -16.6 C1.2 -17.8 3.6 -17 3.4 -15 L0.4 -7.4Z"/>
+      <path class="pl-ink-s" stroke-width="0.9" d="M4.6 -11.4 L-5 -1.4 M5.4 -10.6 L-3.6 -1.2"/>
+      <path class="pl-red" d="M1.4 -15.6 L4.6 -12.2 L5.4 -11 L4.2 -10.6 L0.6 -13.6Z"/>
+      <circle class="pl-ink" cx="2.6" cy="-19.4" r="2.4"/>
+      <path class="pl-gold" d="M3.4 -20.2 L5.2 -19.8 L5 -18.6 L3.2 -19Z"/>
+    </g>
+  </g>
+</svg>

@@ -10,15 +10,18 @@ import { Label, LinkButton, Stepper } from "./shared";
 export function FlightsCard({ place, trip, setTrip }: { place: Place; trip: Trip; setTrip: (t: Partial<Trip>) => void }) {
   const options = flightOptions(place, trip);
   return (
-    <Card>
+    <Card className="rounded-card shadow-poster border-0">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Plane className="size-4" /> Flights to {place.name}
+        <CardTitle className="flex items-center gap-2.5 text-lg">
+          <span className="bg-cobalt text-moon flex size-8 items-center justify-center rounded-full">
+            <Plane className="size-4" />
+          </span>
+          Flights to {place.name}
         </CardTitle>
         <CardDescription>Set the basics, then compare live prices on Google Flights.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="bg-muted inline-flex rounded-lg p-1" role="radiogroup" aria-label="Trip type">
+        <div className="bg-sand inline-flex rounded-full p-1" role="radiogroup" aria-label="Trip type">
           {[
             { label: "Round trip", oneWay: false },
             { label: "One way", oneWay: true },
@@ -28,7 +31,7 @@ export function FlightsCard({ place, trip, setTrip }: { place: Place; trip: Trip
               role="radio"
               aria-checked={trip.oneWay === o.oneWay}
               onClick={() => setTrip({ oneWay: o.oneWay })}
-              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${trip.oneWay === o.oneWay ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              className={`rounded-full px-4 py-1.5 text-sm transition-colors ${trip.oneWay === o.oneWay ? "bg-cobalt text-moon font-medium shadow-sm" : "text-muted-foreground hover:text-ink"}`}
             >
               {o.label}
             </button>
@@ -64,21 +67,23 @@ export function FlightsCard({ place, trip, setTrip }: { place: Place; trip: Trip
         <LinkButton href={options[0].url}>Search flights on Google</LinkButton>
 
         <div className="space-y-3 pt-2">
-          <p className="text-sm font-medium">More ways to search</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <p className="flex items-baseline justify-between text-sm font-medium">
+            More ways to search <span className="text-muted-foreground text-xs font-normal sm:hidden">Swipe →</span>
+          </p>
+          <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0">
             {options.slice(1).map((o) => (
               <a
                 key={o.title}
                 href={o.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group hover:border-foreground/30 hover:bg-accent/50 flex items-start justify-between gap-3 rounded-lg border p-4 transition-colors"
+                className="group hover:border-sunset hover:shadow-poster flex min-w-[72%] snap-start items-start justify-between gap-3 rounded-xl border bg-white p-4 transition-all motion-safe:hover:-translate-y-0.5 sm:min-w-0"
               >
                 <span>
                   <span className="block text-sm font-medium">{o.title}</span>
                   <span className="text-muted-foreground block text-xs">{o.detail}</span>
                 </span>
-                <ArrowUpRight className="text-muted-foreground group-hover:text-foreground size-4 shrink-0" />
+                <ArrowUpRight className="text-muted-foreground group-hover:text-sunset-deep size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
               </a>
             ))}
           </div>

@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, Clock, Loader2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { EMPTY_TRIP, type Place, type Trip } from "@/lib/trip";
 import { COUNTRIES, countryName } from "@/lib/countries";
 import { FlightsCard } from "@/components/results/flights-card";
@@ -19,6 +18,10 @@ import { SectionTitle } from "@/components/results/shared";
 import { detectVibes, rankDestinations, type Destination, type Vibe } from "@/lib/destinations";
 import { IdeasSection } from "@/components/results/ideas-section";
 import { ErrorNote, HowItWorks, IdleState, ResultsSkeleton } from "@/components/results/states";
+import { MountainStrip } from "@/components/brand/mountain-strip";
+
+const CHIP =
+  "bg-moon/10 text-moon ring-moon/25 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 [&_svg]:size-3.5";
 
 /* ---------- Types ---------- */
 
@@ -203,7 +206,7 @@ export function TravelBuddy() {
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* ---------- Search ---------- */}
-      <Card className="gap-5">
+      <Card className="rounded-card shadow-lift gap-5 border-0">
         <CardContent className="space-y-5">
           <form
             onSubmit={(e) => {
@@ -225,7 +228,7 @@ export function TravelBuddy() {
                   className="h-11 text-base"
                   autoComplete="off"
                 />
-                <Button type="submit" size="lg" className="h-11" disabled={loading}>
+                <Button type="submit" size="lg" className="bg-sunset text-ink hover:bg-sunset-deep h-11 font-semibold active:translate-y-px" disabled={loading}>
                   {loading ? <Loader2 className="animate-spin" /> : <Search />}
                   Search
                 </Button>
@@ -239,7 +242,7 @@ export function TravelBuddy() {
                       setQuery(v);
                       runSearch(v);
                     }}
-                    className="text-muted-foreground hover:text-foreground hover:bg-accent rounded-full border px-3 py-1 text-xs transition-colors"
+                    className="text-muted-foreground hover:text-ink hover:bg-sand hover:border-sunset rounded-full border px-3 py-1 text-xs transition-colors"
                   >
                     {v}
                   </button>
@@ -360,36 +363,37 @@ export function TravelBuddy() {
             </p>
           )}
 
-          {/* Overview */}
-          <Card>
-            <CardHeader>
-              <CardDescription>{[place.admin1, place.country].filter(Boolean).join(", ")}</CardDescription>
-              <CardTitle className="flex items-center gap-2 text-2xl">
-                <span aria-hidden>{flagEmoji(place.country_code)}</span>
+          {/* Overview: poster banner */}
+          <div className="grain bg-cobalt text-moon rounded-card shadow-poster relative overflow-hidden">
+            <MountainStrip className="absolute inset-x-0 bottom-0 h-20 w-full sm:h-24" />
+            <div className="relative z-10 p-6 pb-20 sm:p-8 sm:pb-24">
+              <p className="text-gold text-xs font-semibold tracking-[0.18em] uppercase">
+                {[place.admin1, place.country].filter(Boolean).join(", ")}
+              </p>
+              <h2 className="font-display mt-2 flex flex-wrap items-center gap-x-3 text-4xl leading-none uppercase sm:text-5xl">
                 {place.name}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
+                <span aria-hidden className="text-2xl sm:text-3xl">{flagEmoji(place.country_code)}</span>
+              </h2>
+              <div className="mt-5 flex flex-wrap gap-2">
                 {(() => {
                   const { Icon, label } = describeWeather(weather.current.weather_code, weather.current.is_day === 1);
                   return (
-                    <Badge variant="secondary" className="py-1">
+                    <span className={CHIP}>
                       <Icon /> {Math.round(weather.current.temperature_2m)}°C · {label}
-                    </Badge>
+                    </span>
                   );
                 })()}
-                <Badge variant="secondary" className="py-1" key={now}>
+                <span className={CHIP} key={now}>
                   <Clock /> {localTime(place.timezone)}
-                </Badge>
+                </span>
                 {summary.map((s) => (
-                  <Badge key={s} variant="outline" className="py-1">
+                  <span key={s} className={`${CHIP} bg-transparent`}>
                     {s}
-                  </Badge>
+                  </span>
                 ))}
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Flights */}
           <section className="space-y-4">
