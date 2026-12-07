@@ -138,3 +138,35 @@ export function airbnbUrl(p: Place, t: Trip) {
   }
   return `https://www.airbnb.com/s/${encodeURIComponent(slug)}/homes?${params}`;
 }
+
+/* ---------- Getting around: car rental + transport ---------- */
+
+/** Rental dates: the trip dates, or next weekend when none are set (Kayak needs dates in the link). */
+export function carDates(t: Trip): { pickup: string; dropoff: string; guessed: boolean } {
+  if (t.depart && t.ret && t.ret > t.depart && !t.oneWay) return { pickup: t.depart, dropoff: t.ret, guessed: false };
+  if (t.depart) return { pickup: t.depart, dropoff: iso(addDays(new Date(`${t.depart}T12:00`), 3)), guessed: true };
+  const w = nextWeekend();
+  return { pickup: w.depart, dropoff: w.ret, guessed: true };
+}
+
+/** Kayak car search, e.g. kayak.com/cars/Lisbon/2027-03-20/2027-03-26 (city name alone matches best). */
+export function kayakCarsUrl(p: Place, t: Trip) {
+  const d = carDates(t);
+  return `https://www.kayak.com/cars/${encodeURIComponent(p.name)}/${d.pickup}/${d.dropoff}`;
+}
+
+/** Google search for car hire in the city (a second place to compare). */
+export function googleCarsUrl(p: Place) {
+  return `https://www.google.com/search?q=${encodeURIComponent(`car rental ${placeLabel(p)}`)}`;
+}
+
+/** Rome2rio: every way between two places (train, bus, ferry, drive, fly). */
+export function rome2rioUrl(from: string, to: string) {
+  return `https://www.rome2rio.com/s/${encodeURIComponent(from)}/${encodeURIComponent(to)}`;
+}
+
+/** Google Maps public-transport directions, e.g. airport → city centre. */
+export function transitUrl(origin: string, destination: string) {
+  const params = new URLSearchParams({ api: "1", origin, destination, travelmode: "transit" });
+  return `https://www.google.com/maps/dir/?${params}`;
+}

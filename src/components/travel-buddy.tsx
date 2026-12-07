@@ -9,6 +9,7 @@ import { EMPTY_TRIP, type Place, type Trip } from "@/lib/trip";
 import { COUNTRIES, countryName } from "@/lib/countries";
 import { FlightsCard } from "@/components/results/flights-card";
 import { StaysCards } from "@/components/results/stays-cards";
+import { GettingAround } from "@/components/results/getting-around";
 import { VisaCard } from "@/components/results/visa-card";
 import { WeatherSection } from "@/components/results/weather-section";
 import { PackingCard } from "@/components/results/packing-card";
@@ -20,7 +21,7 @@ import { IdeasSection } from "@/components/results/ideas-section";
 import { ErrorNote, HowItWorks, IdleState, ResultsSkeleton } from "@/components/results/states";
 import { MountainStrip } from "@/components/brand/mountain-strip";
 import { MyPlan, type PlanDraft } from "@/components/plan/my-plan";
-import { EMPTY_FLIGHT, EMPTY_STAY, newId, usePlan } from "@/lib/plan";
+import { EMPTY_CAR, EMPTY_FLIGHT, EMPTY_STAY, EMPTY_TRANSPORT, newId, usePlan, type PlanKind } from "@/lib/plan";
 
 const CHIP =
   "bg-moon/10 text-moon ring-moon/25 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 [&_svg]:size-3.5";
@@ -95,7 +96,7 @@ export function TravelBuddy() {
   const [planDraft, setPlanDraft] = useState<PlanDraft | null>(null);
 
   /** Open the My plan form, pre-filled from the current search so there's little to type. */
-  function addToPlan(kind: "flight" | "stay") {
+  function addToPlan(kind: PlanKind) {
     const city = place?.name ?? "";
     if (kind === "flight") {
       // If the outbound flight is already saved, offer the return leg next.
@@ -107,6 +108,13 @@ export function TravelBuddy() {
           ? { ...EMPTY_FLIGHT, id: newId(), from: city, to: trip.origin, date: trip.ret }
           : { ...EMPTY_FLIGHT, id: newId(), from: trip.origin, to: city, date: trip.depart },
       });
+    } else if (kind === "car") {
+      setPlanDraft({
+        isNew: true,
+        item: { ...EMPTY_CAR, id: newId(), pickupPlace: city, pickupDate: trip.depart, dropoffDate: trip.oneWay ? "" : trip.ret },
+      });
+    } else if (kind === "transport") {
+      setPlanDraft({ isNew: true, item: { ...EMPTY_TRANSPORT, id: newId(), from: city, date: trip.depart } });
     } else {
       setPlanDraft({ isNew: true, item: { ...EMPTY_STAY, id: newId(), city, checkin: trip.depart, checkout: trip.oneWay ? "" : trip.ret } });
     }
@@ -498,16 +506,22 @@ export function TravelBuddy() {
             <StaysCards place={place} trip={trip} onAddToPlan={() => addToPlan("stay")} />
           </section>
 
+          {/* Getting around */}
+          <section className="space-y-4">
+            <SectionTitle n={base + 3}>Getting around</SectionTitle>
+            <GettingAround place={place} trip={trip} onAddToPlan={addToPlan} />
+          </section>
+
           {/* Weather + packing */}
           <section className="space-y-4">
-          <SectionTitle n={base + 3}>Weather & packing list</SectionTitle>
+          <SectionTitle n={base + 4}>Weather & packing list</SectionTitle>
           <WeatherSection weather={weather} trip={trip} />
           <PackingCard items={items} setItems={setItems} onRefresh={refreshPacking} context={packingContext} />
           </section>
 
           {/* Visa */}
           <section className="space-y-4">
-            <SectionTitle n={base + 4}>Visa requirements</SectionTitle>
+            <SectionTitle n={base + 5}>Visa requirements</SectionTitle>
             <VisaCard place={place} trip={trip} setTrip={patchTrip} />
           </section>
         </section>

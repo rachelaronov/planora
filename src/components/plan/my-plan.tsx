@@ -1,10 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { BedDouble, MapPin, Pencil, Plane, Trash2 } from "lucide-react";
+import { BedDouble, Bus, Car, MapPin, Pencil, Plane, Ship, TrainFront, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { itemDate, sortPlan, type PlanFlight, type PlanItem, type PlanStay } from "@/lib/plan";
+import {
+  itemDate,
+  itemEnd,
+  sortPlan,
+  type PlanCar,
+  type PlanFlight,
+  type PlanItem,
+  type PlanKind,
+  type PlanStay,
+  type PlanTransport,
+  type TransportMode,
+} from "@/lib/plan";
 
 export type PlanDraft = { item: PlanItem; isNew: boolean };
 
@@ -12,6 +23,19 @@ const day = (iso: string) =>
   new Date(`${iso}T12:00`).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" });
 const short = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString("en", { month: "short", day: "numeric" });
 const nightsBetween = (a: string, b: string) => Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86_400_000);
+
+const MODE_ICON: Record<TransportMode, typeof TrainFront> = { train: TrainFront, bus: Bus, ferry: Ship, other: TrainFront };
+const MODE_LABEL: Record<TransportMode, string> = { train: "Train", bus: "Bus", ferry: "Ferry", other: "Transfer" };
+
+/** Icon, colours and words for each kind of booking. */
+const KIND: Record<PlanKind, { Icon: typeof Plane; dot: string; noun: string; add: string }> = {
+  flight: { Icon: Plane, dot: "bg-cobalt text-moon", noun: "flight", add: "Add flight" },
+  stay: { Icon: BedDouble, dot: "bg-sunset text-ink", noun: "stay", add: "Add stay" },
+  car: { Icon: Car, dot: "bg-valley text-ink", noun: "car rental", add: "Add car" },
+  transport: { Icon: TrainFront, dot: "bg-sea text-ink", noun: "trip", add: "Add train / bus" },
+};
+const iconFor = (i: PlanItem) => (i.kind === "transport" ? MODE_ICON[i.mode] : KIND[i.kind].Icon);
+const nounFor = (i: PlanItem) => (i.kind === "transport" ? MODE_LABEL[i.mode].toLowerCase() : KIND[i.kind].noun);
 
 export function MyPlan({
   plan,
@@ -24,7 +48,7 @@ export function MyPlan({
   setPlan: (fn: (prev: PlanItem[]) => PlanItem[]) => void;
   draft: PlanDraft | null;
   setDraft: (d: PlanDraft | null) => void;
-  onAdd: (kind: "flight" | "stay") => void;
+  onAdd: (kind: PlanKind) => void;
 }) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const sorted = sortPlan(plan);
@@ -32,7 +56,7 @@ export function MyPlan({
   const range = dated.length
     ? `${short(itemDate(dated[0]))} – ${short(
         dated.reduce((last, i) => {
-          const end = i.kind === "stay" && i.checkout ? i.checkout : itemDate(i);
+          const end = itemEnd(i);
           return end > last ? end : last;
         }, ""),
       )}`
@@ -58,17 +82,19 @@ export function MyPlan({
           <p className="text-muted-foreground mt-1 text-sm">
             {plan.length
               ? `${plan.length} booking${plan.length === 1 ? "" : "s"}${range ? ` · ${range}` : ""} · saved only in this browser`
-              : "Booked a flight or a stay? Keep the details here so your whole trip is in one place."}
+              : "Booked a flight, stay, car or train? Keep the details here so your whole trip is in one place."}
           </p>
         </div>
         {!draft && (
-          <div className="flex gap-2">
-            <AddButton onClick={() => onAdd("flight")} icon={<Plane />}>
-              Add flight
-            </AddButton>
-            <AddButton onClick={() => onAdd("stay")} icon={<BedDouble />}>
-              Add stay
-            </AddButton>
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(KIND) as PlanKind[]).map((k) => {
+              const { Icon, add } = KIND[k];
+              return (
+                <AddButton key={k} onClick={() => onAdd(k)} icon={<Icon />}>
+                  {add}
+                </AddButton>
+              );
+            })}
           </div>
         )}
       </div>
@@ -77,8 +103,8 @@ export function MyPlan({
 
       {plan.length === 0 && !draft && (
         <div className="rounded-card border-cobalt/20 text-muted-foreground border-2 border-dashed p-6 text-center text-sm">
-          Nothing here yet. After you book on Google Flights, Booking or Airbnb, add the details with the buttons above:
-          flight times, hotel address and confirmation codes, all in one place.
+          Nothing here yet. After you book, add the details with the buttons above: flight times, hotel address, car pick-up and
+          confirmation codes, all in one place.
         </div>
       )}
 
@@ -91,22 +117,31 @@ export function MyPlan({
               <li key={item.id} className="relative">
                 <span
                   aria-hidden
-                  className={`absolute top-1 -left-[2.55rem] flex size-8 items-center justify-center rounded-full ring-4 ring-[var(--color-sand)] ${
-                    item.kind === "flight" ? "bg-cobalt text-moon" : "bg-sunset text-ink"
-                  }`}
+                  className={`absolute top-1 -left-[2.55rem] flex size-8 items-center justify-center rounded-full ring-4 ring-[var(--color-sand)] ${KIND[item.kind].dot}`}
                 >
-                  {item.kind === "flight" ? <Plane className="size-4" /> : <BedDouble className="size-4" />}
+                  {(() => {
+                    const Icon = iconFor(item);
+                    return <Icon className="size-4" />;
+                  })()}
                 </span>
                 {showDate && (
                   <p className="text-cobalt mb-1.5 text-xs font-semibold tracking-wide uppercase">{date ? day(date) : "No date yet"}</p>
                 )}
                 <div className="rounded-card shadow-poster bg-white p-4 sm:p-5">
-                  {item.kind === "flight" ? <FlightView f={item} /> : <StayView s={item} />}
+                  {item.kind === "flight" ? (
+                    <FlightView f={item} />
+                  ) : item.kind === "stay" ? (
+                    <StayView s={item} />
+                  ) : item.kind === "car" ? (
+                    <CarView c={item} />
+                  ) : (
+                    <TransportView t={item} />
+                  )}
                   {item.notes && <p className="text-muted-foreground mt-2 text-sm">{item.notes}</p>}
                   <div className="mt-3 flex items-center gap-4 text-xs">
                     {confirmId === item.id ? (
                       <>
-                        <span className="text-ink font-medium">Remove this {item.kind}?</span>
+                        <span className="text-ink font-medium">Remove this {nounFor(item)}?</span>
                         <button
                           onClick={() => {
                             setPlan((prev) => prev.filter((p) => p.id !== item.id));
@@ -207,15 +242,64 @@ function StayView({ s }: { s: PlanStay }) {
   );
 }
 
+const when = (date: string, time: string) => [date && short(date), time].filter(Boolean).join(", ");
+
+function CarView({ c }: { c: PlanCar }) {
+  const n = c.pickupDate && c.dropoffDate ? nightsBetween(c.pickupDate, c.dropoffDate) : 0;
+  const pick = when(c.pickupDate, c.pickupTime);
+  const drop = when(c.dropoffDate, c.dropoffTime);
+  const route = [pick && `Pick up ${pick}`, drop && `drop off ${drop}`].filter(Boolean).join(" → ");
+  const span = [route, n > 0 && `${n} day${n === 1 ? "" : "s"}`].filter(Boolean).join(" · ");
+  return (
+    <div className="space-y-1.5">
+      <p className="text-ink text-base font-semibold">{c.company || "Rental car"}</p>
+      {span && <p className="text-muted-foreground text-sm">{span}</p>}
+      {c.pickupPlace && (
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.company} ${c.pickupPlace}`.trim())}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-cobalt flex w-fit items-center gap-1 text-sm hover:underline"
+        >
+          <MapPin className="size-3.5 shrink-0" /> {c.pickupPlace}
+        </a>
+      )}
+      {c.confirmation && <Ref code={c.confirmation} />}
+    </div>
+  );
+}
+
+function TransportView({ t }: { t: PlanTransport }) {
+  const meta = [MODE_LABEL[t.mode], t.operator, t.time && `departs ${t.time}`].filter(Boolean).join(" · ");
+  return (
+    <div className="space-y-1.5">
+      <p className="text-ink text-base font-semibold">
+        {t.from || "Somewhere"} <span className="text-sunset-deep">→</span> {t.to || "Somewhere"}
+      </p>
+      <p className="text-muted-foreground text-sm">{meta}</p>
+      {t.confirmation && <Ref code={t.confirmation} />}
+    </div>
+  );
+}
+
 /* ---------- Add / edit form ---------- */
 
 function PlanForm({ draft, onSave, onCancel }: { draft: PlanDraft; onSave: (i: PlanItem) => void; onCancel: () => void }) {
   const [item, setItem] = useState<PlanItem>(draft.item);
   const [tried, setTried] = useState(false);
-  const set = (patch: Partial<PlanFlight> | Partial<PlanStay>) => setItem((i) => ({ ...i, ...patch }) as PlanItem);
+  const set = (patch: Partial<PlanFlight> | Partial<PlanStay> | Partial<PlanCar> | Partial<PlanTransport>) => setItem((i) => ({ ...i, ...patch }) as PlanItem);
 
-  const missing = item.kind === "flight" ? (!item.to.trim() ? "Add where you’re flying to." : "") : !item.name.trim() ? "Add the name of the place you’re staying." : "";
-  const isFlight = item.kind === "flight";
+  const missing =
+    item.kind === "flight"
+      ? !item.to.trim() ? "Add where you’re flying to." : ""
+      : item.kind === "stay"
+        ? !item.name.trim() ? "Add the name of the place you’re staying." : ""
+        : item.kind === "car"
+          ? !item.company.trim() && !item.pickupPlace.trim() ? "Add the rental company or where you pick the car up." : ""
+          : !item.to.trim() ? "Add where you’re going." : "";
+  const { dot } = KIND[item.kind];
+  const noun = nounFor(item);
+  const Icon = iconFor(item);
 
   return (
     <form
@@ -227,10 +311,10 @@ function PlanForm({ draft, onSave, onCancel }: { draft: PlanDraft; onSave: (i: P
       className="rounded-card shadow-lift space-y-4 bg-white p-5 sm:p-6"
     >
       <h3 className="text-ink flex items-center gap-2.5 text-lg font-semibold">
-        <span className={`flex size-8 items-center justify-center rounded-full ${isFlight ? "bg-cobalt text-moon" : "bg-sunset text-ink"}`}>
-          {isFlight ? <Plane className="size-4" /> : <BedDouble className="size-4" />}
+        <span className={`flex size-8 items-center justify-center rounded-full ${dot}`}>
+          <Icon className="size-4" />
         </span>
-        {draft.isNew ? (isFlight ? "Add a flight" : "Add a stay") : isFlight ? "Edit flight" : "Edit stay"}
+        {draft.isNew ? `Add a ${noun}` : `Edit ${noun}`}
       </h3>
 
       {item.kind === "flight" ? (
@@ -258,6 +342,87 @@ function PlanForm({ draft, onSave, onCancel }: { draft: PlanDraft; onSave: (i: P
           </F>
           <F label="Notes" id="pf-notes">
             <Input id="pf-notes" value={item.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="e.g. Seat 14A, 1 checked bag" />
+          </F>
+        </div>
+      ) : item.kind === "car" ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <F label="Rental company" id="pc-company" error={tried && missing ? missing : ""}>
+            <Input id="pc-company" value={item.company} onChange={(e) => set({ company: e.target.value })} placeholder="e.g. Europcar" aria-invalid={tried && !!missing} />
+          </F>
+          <F label="Pick-up place" id="pc-place">
+            <Input id="pc-place" value={item.pickupPlace} onChange={(e) => set({ pickupPlace: e.target.value })} placeholder="e.g. Lisbon Airport" />
+          </F>
+          <F label="Pick-up date" id="pc-pdate">
+            <Input
+              id="pc-pdate"
+              type="date"
+              value={item.pickupDate}
+              onChange={(e) => {
+                const v = e.target.value;
+                set({ pickupDate: v, ...(item.dropoffDate && item.dropoffDate < v ? { dropoffDate: "" } : {}) });
+              }}
+            />
+          </F>
+          <F label="Pick-up time" id="pc-ptime">
+            <Input id="pc-ptime" type="time" value={item.pickupTime} onChange={(e) => set({ pickupTime: e.target.value })} />
+          </F>
+          <F label="Drop-off date" id="pc-ddate">
+            <Input id="pc-ddate" type="date" min={item.pickupDate || undefined} value={item.dropoffDate} onChange={(e) => set({ dropoffDate: e.target.value })} />
+          </F>
+          <F label="Drop-off time" id="pc-dtime">
+            <Input id="pc-dtime" type="time" value={item.dropoffTime} onChange={(e) => set({ dropoffTime: e.target.value })} />
+          </F>
+          <F label="Booking reference" id="pc-conf">
+            <Input id="pc-conf" value={item.confirmation} onChange={(e) => set({ confirmation: e.target.value })} placeholder="e.g. 1029384756" />
+          </F>
+          <F label="Notes" id="pc-notes">
+            <Input id="pc-notes" value={item.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="e.g. Compact, full-to-full fuel" />
+          </F>
+        </div>
+      ) : item.kind === "transport" ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <F label="Type" id="pt-mode" wide>
+            <div id="pt-mode" role="radiogroup" aria-label="Type" className="flex flex-wrap gap-2">
+              {(Object.keys(MODE_LABEL) as TransportMode[]).map((m) => {
+                const MIcon = MODE_ICON[m];
+                const on = item.mode === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => set({ mode: m })}
+                    className={`flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-semibold transition-colors ${
+                      on ? "bg-cobalt border-cobalt text-moon" : "border-cobalt/30 text-cobalt hover:border-cobalt"
+                    }`}
+                  >
+                    <MIcon className="size-4" /> {MODE_LABEL[m]}
+                  </button>
+                );
+              })}
+            </div>
+          </F>
+          <F label="From" id="pt-from">
+            <Input id="pt-from" value={item.from} onChange={(e) => set({ from: e.target.value })} placeholder="e.g. Lisbon" />
+          </F>
+          <F label="To" id="pt-to" error={tried && missing ? missing : ""}>
+            <Input id="pt-to" value={item.to} onChange={(e) => set({ to: e.target.value })} placeholder="e.g. Porto" aria-invalid={tried && !!missing} />
+          </F>
+          <F label="Date" id="pt-date">
+            <Input id="pt-date" type="date" value={item.date} onChange={(e) => set({ date: e.target.value })} />
+          </F>
+          <F label="Departure time" id="pt-time">
+            <Input id="pt-time" type="time" value={item.time} onChange={(e) => set({ time: e.target.value })} />
+          </F>
+          <F label="Operator" id="pt-op">
+            <Input id="pt-op" value={item.operator} onChange={(e) => set({ operator: e.target.value })} placeholder="e.g. CP, FlixBus" />
+          </F>
+          <F label="Booking reference" id="pt-conf">
+            <Input id="pt-conf" value={item.confirmation} onChange={(e) => set({ confirmation: e.target.value })} placeholder="e.g. 8H2K9" />
+          </F>
+          <F label="Notes" id="pt-notes" wide>
+            <Input id="pt-notes" value={item.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="e.g. Coach 4, seat 52" />
           </F>
         </div>
       ) : (
@@ -296,7 +461,7 @@ function PlanForm({ draft, onSave, onCancel }: { draft: PlanDraft; onSave: (i: P
 
       <div className="flex flex-wrap gap-2 pt-1">
         <Button type="submit" className="bg-sunset text-ink hover:bg-sunset-deep font-semibold">
-          {draft.isNew ? `Save ${isFlight ? "flight" : "stay"}` : "Save changes"}
+          {draft.isNew ? `Save ${noun}` : "Save changes"}
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel} className="hover:bg-sand">
           Cancel

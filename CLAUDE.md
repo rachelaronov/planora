@@ -10,7 +10,7 @@ Live: https://planora-travel.vercel.app (old address travel-buddy-mu-sandy.verce
 - **Design (redesign in progress, section by section):** flat vintage travel poster look, calm and easy to use, mobile-first. Core colours cobalt + sunset orange + sand/cream; tokens, fonts (Bowlby One display, DM Sans body) and `.grain` texture live in `src/app/globals.css`. Orange buttons use ink text (contrast). Light theme only. Illustrations are hand-drawn inline SVG (no stock photos); motion respects `prefers-reduced-motion`. Ask before adding any library.
 - **Logo:** approved wordmark in `public/brand/planora-logo.svg` (cream letters + gold people on cobalt); `src/components/brand/logo.tsx` is generated from it. Icon = `src/app/icon.svg`. Logo classes are prefixed `pl-` so they can't clash with page CSS.
 - The app is called **Planora** in all user-facing text. Internal names (`travel-buddy.tsx`, `TravelBuddy`, the localStorage key `travel-buddy`) still use the old name on purpose: changing the storage key would wipe users' saved trips.
-- **My plan** (`src/lib/plan.ts`, `src/components/plan/`): flights and stays the user booked elsewhere, typed in by hand (pre-filled from the current search). Stored under its own localStorage key `planora-plan`, written only after hydration. Header link listens for the `planora-plan-change` event for its count.
+- **My plan** (`src/lib/plan.ts`, `src/components/plan/`): flights, stays, rental cars and trains/buses/ferries the user booked elsewhere, typed in by hand (pre-filled from the current search). Stored under its own localStorage key `planora-plan`, written only after hydration. Header link listens for the `planora-plan-change` event for its count.
 - Keep everything on one page (`src/app/page.tsx` → `TravelBuddy`).
 
 ## Running it
@@ -27,9 +27,9 @@ npm run build      # stop `npm run dev` first: they share .next/
 ## Where things live
 
 - `src/components/travel-buddy.tsx`: search form, page state, localStorage (key `travel-buddy`), section order
-- `src/components/results/`: one file per section (ideas, flights, stays, weather, packing, visa) + `states.tsx` (empty, loading, error, "How this works") + `shared.tsx`
+- `src/components/results/`: one file per section (ideas, flights, stays, getting around, weather, packing, visa) + `states.tsx` (empty, loading, error, "How this works") + `shared.tsx`
 - `src/lib/destinations.ts`: 42 curated destinations, vibe keywords, `detectVibes`, `rankDestinations`, cost and best-season data
-- `src/lib/links.ts`: Google Flights (natural-language `q=`), Booking.com and Airbnb URL builders, flight preset options
+- `src/lib/links.ts`: Google Flights (natural-language `q=`), Booking.com and Airbnb URL builders, flight preset options; Getting around: Kayak cars (city name only, always with dates or it drops the city), Google car-rental search, Rome2rio, Google Maps transit
 - `src/lib/weather.ts`: Open-Meteo fetch (16 days), icons, trip-date window
 - `src/lib/packing.ts`: categorized list from weather + trip style + nights; `mergePacking` keeps ticks on refresh
 - `src/lib/visa.ts`: status from the Passport Index CSV (fetched from GitHub raw, cached in memory)
